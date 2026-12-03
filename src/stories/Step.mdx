@@ -1,0 +1,69 @@
+import * as Stories from './Step.stories.svelte';
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={Stories} />
+
+# Step
+
+Step is renderless: it keeps track of the current step of a carousel, slider or multi-step flow and
+leaves the markup to you. Circuit marks it as under review, since it doesn't meet their
+accessibility standards on its own; the markup you render is responsible for that.
+
+<Canvas withToolbar={true} of={Stories.Slider} />
+<Controls />
+
+## How to use it
+
+The `children` snippet receives the `state`, the `actions` and prop getters for control elements.
+
+- `state`: `step`, `previousStep`, `paused`, and the current `stepDuration` and `animationDuration`
+  in milliseconds.
+- `actions`: `next`, `previous`, `play` and `pause`.
+- `getNextControlProps`, `getPreviousControlProps`, `getPlayControlProps` and
+  `getPauseControlProps`: spread them on a button. They take the button's own props and chain its
+  `onclick` before the action.
+
+```svelte
+<Step totalSteps={images.length} cycle stepDuration={2000}>
+  {#snippet children({ state, getNextControlProps, getPreviousControlProps })}
+    <img src={images[state.step].src} alt={images[state.step].alt} />
+    <button {...getPreviousControlProps()}>Previous</button>
+    <button {...getNextControlProps()}>Next</button>
+  {/snippet}
+</Step>
+```
+
+Without `totalSteps`, `next` keeps counting up. `cycle` returns to the first step after the last
+one (and to the last before the first), and only works with `totalSteps`. Playing needs a
+`stepDuration`: without one, `play` and `autoPlay` do nothing. While playing, the step advances
+every `stepDuration` and stops at the last step unless `cycle` is set.
+
+`animationDuration` delays each step change, so the outgoing step can animate first. Both durations
+also accept a function, which receives the current step.
+
+`onnext`, `onprevious`, `onplay` and `onpause` receive the state and helpers after the action.
+
+## Examples
+
+### Carousel slider
+
+<Canvas of={Stories.Slider} />
+
+### Yes or no swiper
+
+Swipe the image left or right, or use the buttons.
+
+<Canvas of={Stories.Swiper} />
+
+### Multi-step form
+
+<Canvas of={Stories.Form} />
+
+## Differences from circuit
+
+- Snippets instead of a render function; the callbacks are lowercase (`onnext`), and the prop
+  getters chain `onclick` instead of `onClick`.
+- Callbacks receive the state after the action. Circuit's receive the state from before the update.
+- Circuit throws in development when `cycle` is used without `totalSteps` or `autoPlay` without
+  `stepDuration`. Here those options have no effect.
+- The Swiper story uses pointer events instead of `react-swipeable`, so mouse drags swipe too.

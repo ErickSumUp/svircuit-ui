@@ -1,0 +1,48 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`should match story case 1`] = `
+<div>
+  <div
+    class="field m svelte-xuvoff"
+  >
+    <label
+      class="label svelte-xuvoff"
+      for="time-of-event"
+    >
+      <span
+        class="label-text svelte-xuvoff"
+      >
+        Time of event 
+        <!---->
+      </span>
+    </label>
+     
+    <div
+      class="wrapper svelte-xuvoff"
+    >
+      <input
+        aria-describedby="time-input-c1-hint"
+        class="base time svelte-xuvoff"
+        id="time-of-event"
+        type="time"
+      />
+    </div>
+     
+    <div
+      class="validation-hint svelte-xuvoff"
+      id="time-input-c1-hint"
+    >
+      During opening hours
+    </div>
+    <!---->
+     
+    <span
+      aria-live="polite"
+      role="status"
+    >
+      <!---->
+    </span>
+  </div>
+  
+</div>
+`;

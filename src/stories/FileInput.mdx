@@ -1,0 +1,148 @@
+import * as Stories from './FileInput.stories.svelte';
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={Stories} />
+
+# FileInput
+
+An input field that allows users to select one or many files from their device, by browsing or by
+dragging and dropping them. It shows the selected files and the state of their uploads.
+
+<Canvas withToolbar={true} of={Stories.Base} />
+<Controls />
+
+## When to use
+
+Use the FileInput component when you want users to provide files. Common use cases:
+
+- Documents for verification
+- Paper receipts or invoices
+
+For a single image that is displayed as an avatar, consider the ImageInput component instead.
+
+## How to use
+
+The FileInput component works with any upload service: it doesn't upload files itself. Like the
+ImageInput component, you handle the upload, and the component reports its progress.
+
+- Use `onchange` to upload the selected files. It is called once per file, whether the user picked
+  or dropped it, with the `File` and an options object holding an `AbortSignal` under `signal`.
+  Return the promise of your upload: the file shows as uploading until the promise settles, then as
+  uploaded if it resolves or failed if it rejects. If `onchange` doesn't return a promise, the file
+  is only listed, for example to be submitted with a form.
+- Pass the `signal` on to your request. It is aborted when the user removes or replaces the file,
+  and when the component is destroyed.
+- Use `onremove` to delete the file from your service. It is called with a removed or replaced file
+  once it is done uploading.
+- Use `uploadingLabel`, `successLabel` and `errorLabel` to tell users the status of each upload, so
+  that the outcome is also announced to assistive technologies. Pass a function as `errorLabel` to
+  base the message on the error your promise rejected with.
+- Use `description` to describe the accepted file types and sizes. `accept` only filters the file
+  picker, so always validate the files you receive and reject the promise for the wrong ones.
+- Set `multiple` to allow more than one file. Without it, selecting a file replaces the current one.
+
+```svelte
+<script lang="ts">
+  async function upload(file: File, { signal }: { signal: AbortSignal }) {
+    const response = await fetch('https://my-upload-api.com/receipts', {
+      method: 'POST',
+      body: file,
+      signal
+    });
+    if (!response.ok) {
+      // Rejecting the promise shows the file as failed
+      throw new Error(`The upload failed with status ${response.status}`);
+    }
+  }
+</script>
+
+<FileInput
+  label="Receipts"
+  description="PDF, JPG, PNG (max 10MB each)"
+  accept=".pdf,.jpg,.jpeg,.png"
+  multiple
+  removeLabel="Remove"
+  retryLabel="Retry"
+  menuLabel="More actions"
+  uploadingLabel="Uploading…"
+  successLabel="Upload complete"
+  errorLabel="The upload failed. Please try again."
+  onchange={upload}
+/>
+```
+
+<Canvas of={Stories.Uploads} />
+
+### In a form
+
+The component is built on the native file input, so it works in forms without any upload logic.
+
+- Pass `name` to submit the files with the surrounding form. The native input follows the list, so
+  the form submits the files the user sees. Files that failed to upload are left out.
+- `required` works as with any native input.
+- Upload the files either as the user selects them or when the form is submitted, not both. Don't
+  pass `name` if `onchange` uploads the files.
+
+## Variants
+
+<Canvas of={Stories.Variants} />
+
+- The default variant is a dropzone with a call to action, supporting text and a button. Clicking
+  anywhere in it opens the file picker. Customise the call to action with `dropLabel`.
+- The `button` variant is a compact button, for limited space such as next to other fields.
+
+Both variants adapt to the width of their container.
+
+## Validations
+
+Use `validationHint` to communicate the expected response, and `invalid` when the user needs to
+change the files to proceed. `optionalLabel` marks the input as optional; it is only displayed when
+`required` is falsy.
+
+<Canvas of={Stories.Validations} />
+
+## Disabled
+
+<Canvas of={Stories.Disabled} />
+
+## States
+
+Every file can be removed. Files that are uploading show a close icon that cancels the upload, and
+failed files also offer to retry, which calls `onchange` again with the same file. Use
+`trailingActions` to add actions to a file: it receives the file and returns its actions, or nothing.
+Files with more than one action show a menu, labelled with `menuLabel`, listing the additional
+actions followed by retry and remove.
+
+<Canvas of={Stories.States} />
+
+## File types
+
+The icon of a file depends on its extension: PDF, CSV, spreadsheets, images, documents and ZIP
+archives have their own, and images with other extensions are recognised by their MIME type.
+
+<Canvas of={Stories.FileTypes} />
+
+## Accessibility
+
+- The accessible name of the input is the `label` followed by the button text, for example
+  "Receipts Upload files", so it matches what users see. The input is described by `description` and
+  `validationHint`.
+- Dragging and dropping is never required: the dropzone and the button are labels of the native
+  input, so clicking them opens the native picker on every device.
+- Each file has its own live region, so a change such as "march.pdf: Upload complete" is announced
+  per file. The status is also shown as text, not only by color.
+- `removeLabel`, `retryLabel` and `menuLabel` are required because they name icon-only buttons.
+- The menu follows the keyboard interactions of the ActionMenu component: the arrow keys open it
+  and move between its actions, and escape closes it.
+- The component doesn't move the focus. When a file is removed, consider moving the focus to a
+  sensible element, such as the file input.
+
+## Differences from circuit
+
+- Circuit translates `buttonLabel` and `dropLabel` into its supported locales. Ours defaults to the
+  English texts; pass your own for other languages. `locale` only formats the file sizes.
+- Circuit's `onChange` and `onRemove` are `onchange` and `onremove`, and the actions that
+  `trailingActions` returns take a `label`, an `onclick` and an optional `icon` snippet, as in our
+  ActionMenu.
+- Circuit's States and File types stories render its internal file row directly. Ours select the
+  files in a real FileInput.

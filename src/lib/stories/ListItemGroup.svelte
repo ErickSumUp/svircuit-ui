@@ -37,6 +37,10 @@
   }
 
   let { variant = 'inset', items, label, hideLabel, details, ...rest }: Props = $props();
+
+  const offsetItems = $derived(
+    items.some((item) => item.variant === 'navigation' || item.variant === 'menu')
+  );
 </script>
 
 <div class="base" class:plain={variant === 'plain'} {...rest}>
@@ -52,7 +56,7 @@
   {/if}
   <ul class="items">
     {#each items as { key, ...item } (key)}
-      <li class="item">
+      <li class="item" class:offset={offsetItems}>
         <ListItem {...item} />
       </li>
     {/each}
@@ -82,7 +86,7 @@
     min-width: 0;
     max-width: 100%;
     margin: 0 0 var(--cui-spacings-byte);
-    overflow-x: hidden;
+    overflow: hidden;
     font-size: var(--cui-body-s-font-size);
     font-weight: var(--cui-font-weight-regular);
     line-height: var(--cui-body-s-line-height);
@@ -148,6 +152,12 @@
     left: 0;
     content: '';
     border-top: var(--cui-border-width-kilo) solid var(--cui-border-divider);
+  }
+
+  /* Next to navigation or menu items, the trailing content of action items
+     leaves room for their chevron or menu button. */
+  .offset :global(div[data-variant='action']) {
+    margin-right: var(--cui-spacings-mega);
   }
 
   /* An item that is hovered, focused or selected paints its own background, so

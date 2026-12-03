@@ -10,6 +10,100 @@ Design tokens: `../experimental/circuit-ui/packages/design-tokens/themes/`
 
 Newest first. Each entry records what was completed and anything the next session needs to know.
 
+### 2026-11-26 — Step ✅
+
+- **Step** (Phase 9) is circuit's renderless Step and `useStep` in one component: it renders its
+  `children` snippet with `state` (`step`, `previousStep`, `paused`, current `stepDuration` and
+  `animationDuration`), `actions` (`next`, `previous`, `play`, `pause`) and the four prop getters,
+  which chain the control's `onclick` before the action. `calculateNextStep` and
+  `calculatePreviousStep` are module exports (circuit's StepService), so they're tested directly.
+  The state types are exported from `index.ts`; Carousel will need the same logic but, being
+  atomic, will inline it.
+- No `$effect`: circuit restarts a `setInterval` after every render; here playing is a chained
+  `setTimeout` scheduled by the actions themselves (`onMount` starts autoplay and clears both
+  timers). The cadence is the same: `stepDuration`, then `animationDuration` before the change.
+- Differences: lowercase callbacks (`onnext`, `onprevious`, `onplay`, `onpause`) receive a snapshot
+  of the state after the action (circuit's get the pre-update state); circuit's development errors
+  for `cycle` without `totalSteps` and `autoPlay` without `stepDuration` are dropped (no effect
+  instead).
+- Stories: Slider, Swiper and Form, with circuit's five fixture photos copied to
+  `src/stories/assets/`. Swiper uses pointer events instead of `react-swipeable`, so mouse drags
+  swipe too (circuit's only react to touch). 23 tests ported from the three circuit specs.
+- Chrome check against circuit.sumup.com (`components-step--*`): same image box and position,
+  same slide transforms after Next, autoplay advances, No cycles back to the last photo, and the
+  form walks to "Thanks!". Form is padded rather than centered, since circuit's centered layout
+  squeezes it to a narrow column.
+
+### 2026-11-26 — TimeInput ✅
+
+- **TimeInput** (Phase 9) is circuit's experimental TimeInput: a native `type="time"` input with
+  Input's label, optional label, validation hint and live region inlined (no prefix, suffix,
+  `textAlign` or `passwordManagerIgnore`). Circuit's `.base` color and the fixed height for both
+  sizes come along, since browsers size the native time field differently. `value` is bindable
+  and always `HH:mm` or `HH:mm:ss`; `min`, `max` and `step` pass through, and `step` is only set
+  when given, as circuit does (the browser default is 60 seconds).
+- Differences: `locale` becomes the input's `lang` attribute (first entry of an array); circuit
+  spreads it as a `locale` attribute that browsers ignore. Circuit's development-only error for a
+  malformed `min` or `max` is dropped; the browser ignores such values.
+- Tests ported from circuit's spec, minus the axe check (23). Stories match circuit's (Base,
+  Validations, Optional, Readonly, Disabled, Locales, Sizes); exported from `index.ts`.
+- Chrome check against circuit.sumup.com (`forms-timeinput--*`): heights (48px m, 32px s),
+  padding, borders, validity colors, readonly and disabled backgrounds match. Only the Phase 0.1
+  token drift shows (fonts 1px smaller, small radius 8px vs 10px).
+
+### 2026-11-24 — Upstream sync: ListItem menu variant, SidePanel, NotificationBanner
+
+Circuit's `origin/main` had four component changes since our clone; three touch components we
+had ported.
+
+- **ListItem** ([#3989](https://github.com/sumup-oss/circuit-ui/pull/3989)) gets the `menu`
+  variant: `menu: { label, actions }` renders a tertiary icon button with the v2 `more_16` icon
+  that opens an action menu, placed bottom-start. The menu is the same inlined native `popover`
+  as FileInput's (anchor positioning, a sheet below 480px, first-item focus, arrow keys, escape).
+  A `menu` item is always a `div`: `href`, `onclick` and `selected` are ignored, and `disabled`
+  disables the button. The trailing area is restructured as upstream: `.trailing` is a row of
+  `.trailing-content` (label and details) and a 24px `.trailing-detail` slot for the chevron or
+  the menu button, so trailing details no longer need a hand-tuned margin. Our trailing label's
+  text wrapper is now `.trailing-label-text`, since circuit's `.trailing-label` is the row.
+  Actions take our ActionMenu's shape (`label`, `onclick`, `icon` snippet). Circuit's IconButton
+  shows its label as a Tooltip; ours uses `title`, as SearchInput's clear button does, and
+  FileInput's icon buttons now do the same. First ListItem tests (10).
+- **ListItemGroup**: when any item is `navigation` or `menu`, action items get a right margin on
+  their trailing content so the trailing labels line up. New ItemVariants story. Both labels use
+  `overflow: hidden` instead of `overflow-x` (#4048, a vertical scrollbar bug).
+- **SidePanel**: the headline uses `overflow: hidden` (#4048).
+- **NotificationBanner** ([#4003](https://github.com/sumup-oss/circuit-ui/pull/4003)) now passes
+  any Button variant through, defaulting to `primary`, and drops the `tertiary` deprecation. Ours
+  already did; nothing to change.
+- Chrome check against circuit.sumup.com: ListItem Variants with the menu open, and ListItemGroup
+  with mixed variants (trailing labels aligned).
+
+### 2026-11-19 — FileInput ✅
+
+- **FileInput** (Phase 6) is circuit's experimental FileInput, added upstream on 2026-11-17
+  ([#4024](https://github.com/sumup-oss/circuit-ui/pull/4024)) after our local clone; it was read from
+  `origin/main` without moving the clone's checkout. It is atomic: circuit's Field parts, the
+  secondary Button (size s) in the dropzone, ListItem for the file rows, the tertiary IconButton and
+  ActionMenu with Popover for the row menu are inlined. The menu is a native `popover` anchored to its
+  button with CSS anchor positioning, a sheet with a close button below 480px, with circuit's
+  focus-first-item, arrow-key and escape behavior. All 15 icons, including the new `pdf_file_24`,
+  `csv_file_24` and `file_spreadsheet_24`, are copied verbatim from `@sumup-oss/icons`.
+- `formatFileSize` and `setInputFiles` (circuit's FileInputService) are module exports of the
+  component. Circuit keeps the native input in sync with the list in a `useEffect`; ours does it in
+  the handlers that change the list, and pending uploads are aborted from an attachment's teardown.
+  No `$effect`.
+- Differences: `onchange`/`onremove` naming; `trailingActions` returns our ActionMenu's action
+  shape (`label`, `onclick`, `icon` snippet); `buttonLabel` and `dropLabel` default to circuit's
+  English texts instead of its 40 translations, and `locale` only formats sizes. When the menu
+  doesn't fit beside the viewport edge, it flips to end-align with its button, where circuit
+  slides it.
+- 53 tests port circuit's spec (minus the axe and `ref` cases), plus the locale size format and an
+  uploading file with trailing actions only offering to cancel. Stories match circuit's; States and
+  File types select files into a real FileInput instead of rendering circuit's internal row.
+- Chrome check against circuit.sumup.com: all stories, the open menu at desktop and mobile widths,
+  keyboard focus in the menu, the focus ring and the drag-over state. The native input holds the
+  listed files minus failed ones, and drops a removed file.
+
 ### 2026-11-16 — SearchInput exported
 
 - `SearchInput` was ported on 2026-11-03 but missing from `src/lib/index.ts`; it is now exported.
@@ -1072,13 +1166,13 @@ is deferred, Phase 1 (typography) is independent and can go first.
 Circuit has 74 components. We share 30 with it, 32 do not exist here yet, and 4 are our own
 inventions (`Stack`, `Spacer`, `TestText`, plus the story components).
 
-| Status         | Components                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| In sync        | PhoneNumberInput, SidePanel, SidePanelProvider, ImageInput, PercentageInput, CurrencyInput, ColorInput, Select, Input, SearchInput, Selector, SelectorGroup, InputRadio, InputRadioGroup, Checkbox, CheckboxGroup, Toggle, TextArea, Toggletip, Callout, ButtonGroup, TopNavigation, ActionMenu, Dialog (circuit's Modal), Body, Headline, Hr, AspectRatio, Image, Skeleton, Timestamp, SkipLink, Tabs, NotificationInline, NotificationBanner, NotificationModal, NotificationFullscreen, Avatar, TierIndicator, SumUpLogo, Tooltip, Popover, SideNavigation, Hamburger, Anchor, Compact, Display, List, Numeral, Status, Calendar, Card, CardFooter, CardHeader, Button, CloseButton, Tag, ListItem, ListItemGroup, ProgressBar, Spinner, Pagination |
-| Minor drift    | DateInput                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Major drift    | Table, NotificationToast                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Dead / removed | ~~CircleButton~~ (deleted), SubHeadline, SecondaryNavigation (deprecated), ~~the duplicate `src/lib/SideNavigation.svelte`~~ (deleted)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Ours only      | Stack, Spacer (no circuit equivalent; the closest relatives are in circuit's `legacy/` folder)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Status         | Components                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| In sync        | Step, TimeInput, FileInput, PhoneNumberInput, SidePanel, SidePanelProvider, ImageInput, PercentageInput, CurrencyInput, ColorInput, Select, Input, SearchInput, Selector, SelectorGroup, InputRadio, InputRadioGroup, Checkbox, CheckboxGroup, Toggle, TextArea, Toggletip, Callout, ButtonGroup, TopNavigation, ActionMenu, Dialog (circuit's Modal), Body, Headline, Hr, AspectRatio, Image, Skeleton, Timestamp, SkipLink, Tabs, NotificationInline, NotificationBanner, NotificationModal, NotificationFullscreen, Avatar, TierIndicator, SumUpLogo, Tooltip, Popover, SideNavigation, Hamburger, Anchor, Compact, Display, List, Numeral, Status, Calendar, Card, CardFooter, CardHeader, Button, CloseButton, Tag, ListItem, ListItemGroup, ProgressBar, Spinner, Pagination |
+| Minor drift    | DateInput                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Major drift    | Table, NotificationToast                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Dead / removed | ~~CircleButton~~ (deleted), SubHeadline, SecondaryNavigation (deprecated), ~~the duplicate `src/lib/SideNavigation.svelte`~~ (deleted)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Ours only      | Stack, Spacer (no circuit equivalent; the closest relatives are in circuit's `legacy/` folder)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 Colors are fully in sync — every token in circuit's `light.ts` exists in our `styles.css`.
 
@@ -1427,6 +1521,7 @@ port the parts that are about behaviour and looks rather than architecture.
 - [x] **PercentageInput** ✅ done 2026-11-15
 - [x] **PhoneNumberInput** — country code select plus subscriber number. ✅ done 2026-11-15
 - [x] **ImageInput** — upload with preview and clear. ✅ done 2026-11-15
+- [x] **FileInput** — dropzone or button, file list with upload states. ✅ done 2026-11-19
 
 Also here: **DateInput** ~~is missing `defaultValue` and `autoComplete="bday"` from the original
 port~~ ✅ 2026-11-15: `autocomplete="bday"` now also sets `bday-day`, `bday-month` and `bday-year` on
@@ -1465,13 +1560,13 @@ the segments, as circuit does, so browsers can autofill them; DateInput got its 
 - [x] **ActionMenu** ✅ done 2026-11-02
 - [x] **Modal** — not ported as its own component; our `Dialog` is circuit's Modal on the native
       `dialog` (see the 2026-11-02 entry) ✅ done 2026-11-02
-- [ ] **Step** (under review upstream)
+- [x] **Step** (under review upstream) ✅ done 2026-11-26
 - [x] **SumUpLogo** ✅ done 2026-11-02
 - [x] **TierIndicator** ✅ done 2026-11-02
 - [ ] **Carousel** + **CarouselPagination** (under review upstream)
 - [ ] **ComparisonTable** (brand, large)
 - [ ] **AutocompleteInput** (experimental upstream)
-- [ ] **TimeInput** (experimental upstream)
+- [x] **TimeInput** (experimental upstream) ✅ done 2026-11-26
 
 ---
 

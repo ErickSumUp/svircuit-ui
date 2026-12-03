@@ -25,7 +25,29 @@
     variant: 'navigation' as const,
     onclick: () => console.log('clicked')
   }));
+
+  const mixedItems: Item[] = [
+    { key: 1, children: labelOne, trailingLabel: amountOne, variant: 'action' },
+    {
+      key: 2,
+      children: labelTwo,
+      trailingLabel: amountTwo,
+      variant: 'menu',
+      menu: { label: 'Actions', actions: [{ label: 'View', onclick: () => console.log('View') }] }
+    },
+    {
+      key: 3,
+      children: labelThree,
+      trailingLabel: amountThree,
+      variant: 'navigation',
+      onclick: () => console.log('clicked')
+    }
+  ];
 </script>
+
+{#snippet amountOne()}€24.00{/snippet}
+{#snippet amountTwo()}€24.00{/snippet}
+{#snippet amountThree()}€2.20{/snippet}
 
 {#snippet labelOne()}Mastercard •••• 4494{/snippet}
 {#snippet labelTwo()}Visa •••• 7621{/snippet}
@@ -47,6 +69,12 @@
       <ListItemGroup variant="inset" label="Inset (default)" {items} />
       <ListItemGroup variant="plain" label="Plain" {items} />
     </div>
+  {/snippet}
+</Story>
+
+<Story name="ItemVariants" parameters={{ layout: 'padded' }}>
+  {#snippet template()}
+    <ListItemGroup label="Transactions" items={mixedItems} />
   {/snippet}
 </Story>
 

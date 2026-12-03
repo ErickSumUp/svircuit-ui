@@ -30,9 +30,16 @@ While the `ListItem` can be used on its own, in most cases the `ListItemGroup` c
 
 ### Variants
 
-In addition to the default `action` variant there is also the `navigation` variant.
+In addition to the default `action` variant, there are also the `navigation` and `menu` variants.
+
+#### `navigation`
 
 It renders a chevron icon in the trailing area of the `ListItem`, indicating to the user that clicking on the item will either change the page or lead to a major change in the layout, such as opening a side panel.
+
+#### `menu`
+
+It renders a menu button in the trailing area of the `ListItem`, indicating to the user that more actions are available by clicking on it. Pass the actions and the button's accessible label in the `menu` prop: `{ label, actions }`, where each action has a `label`, an `onclick` and optionally an `icon` snippet, `destructive` or `disabled`, and `{ type: 'divider' }` separates groups.
+A ListItem with the `menu` variant cannot be interactive. The `onclick` and `href` props are ignored and the component renders as a plain `<div>`. The `selected` state is not applicable.
 
 <Canvas of={Stories.Variants} />
 

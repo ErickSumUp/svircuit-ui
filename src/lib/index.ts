@@ -8,6 +8,7 @@ export { default as Popover } from './components/Popover.svelte';
 export { default as Toggletip } from './components/Toggletip.svelte';
 export { default as Calendar } from './components/Calendar.svelte';
 export { default as DateInput } from './stories/DateInput.svelte';
+export { default as TimeInput } from './components/TimeInput.svelte';
 export { default as Button } from './components/Button.svelte';
 export { default as CloseButton } from './components/CloseButton.svelte';
 export { default as ButtonGroup } from './stories/ButtonGroup.svelte';
@@ -25,6 +26,12 @@ export { default as ColorInput } from './components/ColorInput.svelte';
 export { default as CurrencyInput } from './components/CurrencyInput.svelte';
 export { default as PercentageInput } from './components/PercentageInput.svelte';
 export { default as ImageInput } from './components/ImageInput.svelte';
+export {
+  default as FileInput,
+  type FileInputAction,
+  type FileInputDivider,
+  type FileInputStatus
+} from './components/FileInput.svelte';
 export {
   default as PhoneNumberInput,
   type CountryCodeOption
@@ -67,6 +74,13 @@ export { default as ListItem } from './components/ListItem.svelte';
 export { default as ListItemGroup } from './stories/ListItemGroup.svelte';
 export { default as Spinner } from './components/Spinner.svelte';
 export { default as Stack } from './components/Stack.svelte';
+export {
+  default as Step,
+  type StepActions,
+  type StepDuration,
+  type StepState,
+  type StepStateAndHelpers
+} from './components/Step.svelte';
 export { default as Tag } from './components/Tag.svelte';
 import SecondaryNavigation, {
   type Link,

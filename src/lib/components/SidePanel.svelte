@@ -247,7 +247,7 @@
     flex: 1 1 auto;
     margin: 0;
     margin-left: var(--cui-spacings-zetta);
-    overflow-x: hidden;
+    overflow: hidden;
     font-size: var(--cui-headline-s-font-size);
     font-weight: var(--cui-font-weight-bold);
     line-height: var(--cui-headline-s-line-height);
